@@ -330,7 +330,22 @@
     observer.observe(node, { childList: true, characterData: true, subtree: true });
   }
 
-  function refresh() { renderAccountTag(); bindWorkspaceButtons(); updateProtectedApproval(); renderHealthRow(); renderEmptyState(); renderCarouselControls(); renderGatewayBanner(); refreshOpenActions(); }
+  /* Carousel hiding on filter (live fix): the search/filter in
+     founder-ux-002.js toggles card.hidden without dispatching any event
+     the Home controller listens to, so updateCarouselControls() never
+     re-ran after filtering and the controls stayed visible with 0-1
+     visible cards. Watch the grid for hidden-attribute changes on cards
+     and re-run the refresh. founder-ux-002.js stays untouched. */
+  function watchPortfolioCards() {
+    var grid = portfolioGrid(portfolioShell());
+    if (!grid || typeof MutationObserver === 'undefined') return;
+    if (grid.getAttribute('data-home-cards-watched') === 'true') return;
+    grid.setAttribute('data-home-cards-watched', 'true');
+    var observer = new MutationObserver(function () { scheduleRefresh(); });
+    observer.observe(grid, { attributes: true, attributeFilter: ['hidden'], subtree: true, childList: true });
+  }
+
+  function refresh() { renderAccountTag(); bindWorkspaceButtons(); updateProtectedApproval(); renderHealthRow(); renderEmptyState(); renderCarouselControls(); renderGatewayBanner(); refreshOpenActions(); watchPortfolioCards(); }
   function scheduleRefresh() {
     if (refreshQueued) return;
     refreshQueued = true;
