@@ -67,6 +67,52 @@ function founderReviewSchema({ strict = false } = {}) {
   }, ["type", "decision", "comments", "risks", "nextAction"], { strict });
 }
 
+function intakeRecommendSchema({ strict = false } = {}) {
+  const question = objectSchema({
+    key: { type: "string", minLength: 1 },
+    prompt: { type: "string", minLength: 1 },
+    helper: { type: "string" },
+    suggestions: { type: "array", items: { type: "string" } }
+  }, ["key", "prompt", "helper", "suggestions"], { strict });
+
+  const suggestion = objectSchema({
+    id: { type: "string", minLength: 1 },
+    label: { type: "string", minLength: 1 },
+    reason: { type: "string", minLength: 1 }
+  }, ["id", "label", "reason"], { strict });
+
+  const suggestionGroup = objectSchema({
+    names: { type: "array", items: suggestion },
+    components: { type: "array", items: suggestion },
+    constraints: { type: "array", items: suggestion }
+  }, ["names", "components", "constraints"], { strict });
+
+  const readiness = objectSchema({
+    known: stringArray(),
+    missing: stringArray()
+  }, ["known", "missing"], { strict });
+
+  const challenge = objectSchema({
+    text: { type: "string" },
+    narrowingOptions: stringArray()
+  }, ["text", "narrowingOptions"], { strict });
+
+  const safety = objectSchema({
+    allowed: { type: "boolean" },
+    title: { type: "string" },
+    message: { type: "string" },
+    alternative: { type: "string" }
+  }, ["allowed", "title", "message", "alternative"], { strict });
+
+  return objectSchema({
+    nextQuestions: { type: "array", maxItems: 2, items: question },
+    suggestions: suggestionGroup,
+    readiness,
+    challenge,
+    safety
+  }, ["nextQuestions", "suggestions", "readiness", "challenge", "safety"], { strict });
+}
+
 const CONTRACTS = {
   "AI-TASK-002": {
     name: "repository_execution_plan",
@@ -82,6 +128,11 @@ const CONTRACTS = {
     name: "founder_review",
     instruction: "Return only the founder_review JSON object. Use field names exactly as defined. Do not add markdown fences or commentary.",
     schema: (_dispatch, options) => founderReviewSchema(options)
+  },
+  "AI-TASK-INTAKE-001": {
+    name: "intake_recommend",
+    instruction: "Return only the intake_recommend JSON object. Ask at most two follow-up questions, each tailored to what is still missing. Suggest names, components, and constraints with a plain-language reason for each. State readiness only as plain-language known and missing lists. In challenge mode, challenge the idea constructively and offer narrowing options; otherwise return an empty challenge text with no narrowing options. Never include a numeric score, percentage, rating, or ranking anywhere in the response. Use field names exactly as defined. Do not add markdown fences or commentary.",
+    schema: (_dispatch, options) => intakeRecommendSchema(options)
   }
 };
 

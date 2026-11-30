@@ -9,6 +9,7 @@ import { emptyResponse, errorResponse, json } from "./lib/http.js";
 import { handleApproveBlueprint } from "./routes/approve-blueprint.js";
 import { handleAiOrchestration } from "./routes/ai-orchestration.js";
 import { handleAiWorkQueue } from "./routes/ai-work-queue.js";
+import { handleIntakeRecommend } from "./routes/intake-recommend.js";
 import { handleCreateWorkspaceV2 } from "./routes/create-workspace-v2.js";
 import { handleFounderApprovalActions } from "./routes/founder-approval-actions.js";
 import { handleLivePilot } from "./routes/live-pilot.js";
@@ -179,6 +180,9 @@ export default {
 
       const aiWorkQueueResponse = await handleAiWorkQueue(request, env, pathname);
       if (aiWorkQueueResponse) return aiWorkQueueResponse;
+
+      const intakeRecommendResponse = await handleIntakeRecommend(request, env, pathname);
+      if (intakeRecommendResponse) return intakeRecommendResponse;
 
       const commandCenterResponse = await handleCommandCenter(request, env, pathname);
       if (commandCenterResponse) return commandCenterResponse;

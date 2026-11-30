@@ -390,6 +390,24 @@
       "availability": "collapsed by default; enabled only when an eligible canonical task exists",
       "outcome": "Allow the Founder to override AI-composed ownership, recovery, provider, or review routing only when necessary",
       "browserTest": "Approval Inbox and AI Team Monitor expose founder decision status"
+    },
+    {
+      "id": "intake.hero.input",
+      "selector": "[data-intake-hero-input]",
+      "surface": "Founder Home",
+      "owner": "workspace-creation.js",
+      "availability": "enabled on Founder Home",
+      "outcome": "Type the idea that starts the conversational intake",
+      "browserTest": "Conversational intake hero opens the chat with the typed idea"
+    },
+    {
+      "id": "intake.hero.mic",
+      "selector": "[data-intake-mic]",
+      "surface": "Founder Home",
+      "owner": "workspace-creation.js",
+      "availability": "enabled on Founder Home; voice transcription not yet available",
+      "outcome": "Show the honest voice-unavailable note",
+      "browserTest": "Conversational intake mic shows the voice-unavailable note"
     }
   ]
 }
