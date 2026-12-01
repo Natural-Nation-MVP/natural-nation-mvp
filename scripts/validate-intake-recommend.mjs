@@ -113,6 +113,24 @@ if (!creation.includes('Use the step-by-step form instead')) {
   throw new Error('The step-by-step wizard fallback entry is missing from the chat UI.');
 }
 
+// The hero form must survive the founder-ux-002.js launch-panel rewrite:
+// founder-ux-002.js replaces the entire innerHTML of .command-center-hero
+// on load, so the hero form and mic note must live OUTSIDE that article,
+// in their own intake-hero-panel sibling.
+const heroArticleOpen = canonicalIndex.indexOf('<article class="glass-panel command-center-hero">');
+const heroArticleClose = canonicalIndex.indexOf('</article>', heroArticleOpen);
+if (heroArticleOpen === -1 || heroArticleClose === -1) throw new Error('The command-center hero article is missing.');
+const heroArticle = canonicalIndex.slice(heroArticleOpen, heroArticleClose);
+if (heroArticle.includes('data-intake-hero') || heroArticle.includes('data-intake-mic-note')) {
+  throw new Error('The intake hero form must live outside .command-center-hero, which founder-ux-002.js rewrites on load.');
+}
+const heroPanelOpen = canonicalIndex.indexOf('<article class="glass-panel intake-hero-panel">');
+if (heroPanelOpen === -1) throw new Error('The intake hero panel is missing.');
+const heroPanelClose = canonicalIndex.indexOf('</article>', heroPanelOpen);
+if (heroPanelClose === -1 || !canonicalIndex.slice(heroPanelOpen, heroPanelClose).includes('data-intake-hero')) {
+  throw new Error('The intake hero form must live inside its own intake-hero-panel article.');
+}
+
 // Build-draft review: gaps shown plainly, approval checkbox gates Send.
 for (const contract of [
   'Still to find out',
